@@ -6,6 +6,7 @@ import 'shared/theme/app_theme.dart';
 import 'core/providers/theme_provider.dart';
 import 'core/state/incoming_text_state.dart';
 import 'core/storage/secure_storage.dart';
+import 'core/constants/feature_flags.dart';
 import 'core/utils/global_error_widget.dart';
 
 const _processTextChannel = MethodChannel('com.taiwanmate.chinesemate/process_text');
@@ -71,6 +72,7 @@ void _setupProcessTextListener() {
 Future<void> _routeToTranslate(String text) async {
   // Chỉ điều hướng nếu đã đăng nhập — tránh đá user chưa login thẳng vào /translate,
   // bỏ qua luồng auth-check của SplashScreen
+  if (!kTranslateTabEnabled) return;          // tab Dich dang an (feature_flags.dart): khong co route '/translate'
   final hasToken = await SecureStorage.hasToken();
   if (!hasToken) return;
   IncomingTextState.push(text);

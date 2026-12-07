@@ -2,6 +2,7 @@
 import 'package:chinesemate/features/home/presentation/screens/news_screen.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/material.dart';
+import 'package:chinesemate/core/constants/feature_flags.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:async';
 import 'package:url_launcher/url_launcher.dart';
@@ -497,9 +498,10 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
             ),
             const SizedBox(height: 14),
 
-            _buildMissionItem('Dịch 1 câu tiếng Trung', _mission1, () {
+            // Tai co cau 07/12/2026: tab Dich an -> nhiem vu 1 tro sang bai hoc (giu du 3 nhiem vu cho thanh tien do /3).
+            _buildMissionItem(kTranslateTabEnabled ? 'Dịch 1 câu tiếng Trung' : 'Ôn 1 bài đã học', _mission1, () {
               setState(() => _mission1 = !_mission1);
-              context.go('/translate');
+              context.go(kTranslateTabEnabled ? '/translate' : '/learn');
             }),
             const SizedBox(height: 10),
             _buildMissionItem('Học 5 từ mới', _mission2, () {
@@ -578,11 +580,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
       child: Column(children: [
         // 2 card lớn
         Row(children: [
-          Expanded(child: _buildBigFeatureCard(
-            icon: '🌐', label: 'Dịch thuật', sub: 'Có hợp đồng cần dịch?', zh: '翻譯',
-            c1: const Color(0xFF1565C0), c2: const Color(0xFF1E88E5), route: '/translate',
-          )),
-          const SizedBox(width: 14),
+          if (kTranslateTabEnabled) ...[
+            Expanded(child: _buildBigFeatureCard(
+              icon: '🌐', label: 'Dịch thuật', sub: 'Có hợp đồng cần dịch?', zh: '翻譯',
+              c1: const Color(0xFF1565C0), c2: const Color(0xFF1E88E5), route: '/translate',
+            )),
+            const SizedBox(width: 14),
+          ],
           Expanded(child: _buildBigFeatureCard(
             icon: '🧠', label: 'Học từ vựng', sub: 'Muốn ôn từ mới?', zh: '學習',
             c1: const Color(0xFF2E7D32), c2: const Color(0xFF43A047), route: '/learn',
@@ -595,11 +599,13 @@ class _HomeScreenState extends State<HomeScreen> with TickerProviderStateMixin, 
             icon: '🤖', label: 'Chat AI', sub: 'Yuki & Kai',
             color: const Color(0xFFAD1457), route: '/chat',
           )),
-          const SizedBox(width: 14),
-          Expanded(child: _buildSmallFeatureCard(
-            icon: '🔧', label: 'Công cụ AI', sub: '7 công cụ',
-            color: const Color(0xFFE65100), route: '/tools',
-          )),
+          if (kToolsTabEnabled) ...[
+            const SizedBox(width: 14),
+            Expanded(child: _buildSmallFeatureCard(
+              icon: '🔧', label: 'Công cụ AI', sub: '7 công cụ',
+              color: const Color(0xFFE65100), route: '/tools',
+            )),
+          ],
         ]),
       ]),
     );
@@ -819,9 +825,11 @@ List<Map<String, dynamic>> _previewNews = [];
     child: Column(children: [
       _TipCard(icon: '💬', title: 'Chat với Yuki', desc: 'Luyện hội thoại tự nhiên với bạn AI người Đài Loan',
           color: _DS.pink, onTap: () => context.go('/chat')),
-      const SizedBox(height: 10),
-      _TipCard(icon: '📝', title: 'Dịch hợp đồng lao động', desc: 'Hiểu rõ điều khoản hợp đồng trước khi ký',
-          color: _DS.orange, onTap: () => context.go('/tools')),
+      if (kToolsTabEnabled) ...[
+        const SizedBox(height: 10),
+        _TipCard(icon: '📝', title: 'Dịch hợp đồng lao động', desc: 'Hiểu rõ điều khoản hợp đồng trước khi ký',
+            color: _DS.orange, onTap: () => context.go('/tools')),
+      ],
     ]),
   );
 }

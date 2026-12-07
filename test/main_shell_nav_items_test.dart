@@ -22,7 +22,7 @@ void main() {
     expect(kCommunityTabEnabled, isFalse);
   });
 
-  test('buildMainShellNavItems() an hoan toan tab Cong dong, giu dung 7 tab con lai theo dung thu tu', () {
+  test('buildMainShellNavItems() an hoan toan tab Cong dong, giu dung cac tab con lai theo dung thu tu', () {
     final items = buildMainShellNavItems();
 
     expect(
@@ -31,7 +31,8 @@ void main() {
       reason: 'Tab "Cộng đồng" PHAI bi loai HOAN TOAN khoi danh sach khi kCommunityTabEnabled=false, khong chi an bang style',
     );
 
-    const expectedLabels = ['Home', 'Dịch', 'Học', 'AI Chat', 'Live', 'Công cụ', 'Cá nhân'];
+    // Tai co cau 07/12/2026: Dich / Cong cu theo co (mac dinh an) — xem test/hide_translate_tools_test.dart.
+    final expectedLabels = ['Home', if (kTranslateTabEnabled) 'Dịch', 'Học', 'AI Chat', 'Live', if (kToolsTabEnabled) 'Công cụ', 'Cá nhân'];
     expect(
       items.length,
       expectedLabels.length,

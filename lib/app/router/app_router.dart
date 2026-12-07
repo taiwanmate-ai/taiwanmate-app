@@ -42,9 +42,11 @@ final appRouter = GoRouter(
         StatefulShellBranch(routes: [
           GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
         ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/translate', builder: (c, s) => const TranslateScreen()),
-        ]),
+        // Tai co cau 07/12/2026 (feature_flags.dart): tat -> KHONG dang ky branch/route, khong lech index voi main_shell.dart.
+        if (kTranslateTabEnabled)
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/translate', builder: (c, s) => const TranslateScreen()),
+          ]),
         StatefulShellBranch(routes: [
           GoRoute(path: '/learn', builder: (c, s) => const LearnScreen()),
         ]),
@@ -54,9 +56,10 @@ final appRouter = GoRouter(
         StatefulShellBranch(routes: [
           GoRoute(path: '/live', builder: (c, s) => const LiveChatScreen()),
         ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/tools', builder: (c, s) => const ToolsScreen()),
-        ]),
+        if (kToolsTabEnabled)
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/tools', builder: (c, s) => const ToolsScreen()),
+          ]),
         StatefulShellBranch(routes: [
           GoRoute(path: '/profile', builder: (c, s) => const ProfileScreen()),
         ]),
