@@ -27,7 +27,7 @@ class ChatModeSelectionScreen extends ConsumerWidget {
     }
     if (voiceFeature.valueOrNull != true) return chatBuilder != null ? chatBuilder!(context) : const ChatScreen();
     return Scaffold(
-      appBar: AppBar(title: const Text('AI Chat')),
+      appBar: AppBar(title: const Text('Luyện nói')),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),

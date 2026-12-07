@@ -31,8 +31,8 @@ void main() {
       reason: 'Tab "Cộng đồng" PHAI bi loai HOAN TOAN khoi danh sach khi kCommunityTabEnabled=false, khong chi an bang style',
     );
 
-    // Tai co cau 07/12/2026: Dich / Cong cu theo co (mac dinh an) — xem test/hide_translate_tools_test.dart.
-    final expectedLabels = ['Home', if (kTranslateTabEnabled) 'Dịch', 'Học', 'AI Chat', 'Live', if (kToolsTabEnabled) 'Công cụ', 'Cá nhân'];
+    // Tai co cau 07/12/2026: Home / Dich / Live / Cong cu theo co (mac dinh an) — xem test/nav_three_tabs_test.dart.
+    final expectedLabels = [if (kHomeTabEnabled) 'Home', if (kTranslateTabEnabled) 'Dịch', 'Học', 'Luyện nói', if (kLiveTabEnabled) 'Live', if (kToolsTabEnabled) 'Công cụ', 'Cá nhân'];
     expect(
       items.length,
       expectedLabels.length,

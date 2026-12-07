@@ -33,15 +33,18 @@ final appRouter = GoRouter(
     GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
     GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
     GoRoute(path: '/emergency', builder: (context, state) => const EmergencyPage()),
+    // Tab dang an (feature_flags.dart): duong dan cu chi con chuyen huong sang tab mo dau (khong loi khong tim thay trang).
+    for (final p in kHiddenTabPaths) GoRoute(path: p, redirect: (context, state) => kStartTabPath),
 
     // ── StatefulShellRoute: giữ state từng tab, không rebuild khi chuyển tab ──
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) =>
           MainShell(navigationShell: navigationShell),
       branches: [
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
-        ]),
+        if (kHomeTabEnabled)
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/home', builder: (c, s) => const HomeScreen()),
+          ]),
         // Tai co cau 07/12/2026 (feature_flags.dart): tat -> KHONG dang ky branch/route, khong lech index voi main_shell.dart.
         if (kTranslateTabEnabled)
           StatefulShellBranch(routes: [
@@ -53,9 +56,10 @@ final appRouter = GoRouter(
         StatefulShellBranch(routes: [
           GoRoute(path: '/chat', builder: (c, s) => const ChatEntryGateScreen()),
         ]),
-        StatefulShellBranch(routes: [
-          GoRoute(path: '/live', builder: (c, s) => const LiveChatScreen()),
-        ]),
+        if (kLiveTabEnabled)
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/live', builder: (c, s) => const LiveChatScreen()),
+          ]),
         if (kToolsTabEnabled)
           StatefulShellBranch(routes: [
             GoRoute(path: '/tools', builder: (c, s) => const ToolsScreen()),
@@ -208,7 +212,7 @@ class _SplashScreenState extends State<SplashScreen>
       );
       final onboardingDone = await storage.read(key: 'onboarding_done');
       _authRoute =
-          onboardingDone == 'true' ? '/home' : '/onboarding';
+          onboardingDone == 'true' ? kStartTabPath : '/onboarding';
     } catch (e) {
       await SecureStorage.deleteToken();
       _authRoute = '/login';
