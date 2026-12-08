@@ -299,11 +299,20 @@ void main() {
       expect(find.text('Hoàn thành hội thoại'), findsOneWidget);
       await tapKey(tester, 'lesson_opt_b');
       expect(find.text('Không lặp 嗎 trong câu trả lời.'), findsOneWidget);
+      expect(find.text('Câu này sẽ quay lại sau ít câu nữa.'), findsOneWidget);
+      await tapKey(tester, 'lesson_next_btn');
+      // A2: câu ngữ pháp làm sai quay lại cuối lượt (đúng như lời báo)
+      expect(find.text('Hoàn thành hội thoại'), findsOneWidget);
+      await tapKey(tester, 'lesson_opt_a');
       await tapKey(tester, 'lesson_next_btn');
       // 6. luyện tập (transform)
       expect(find.text('Đổi thành câu phủ định'), findsOneWidget);
       await tapKey(tester, 'lesson_opt_c');
       expect(find.text('沒 phủ định quá khứ.'), findsOneWidget);
+      await tapKey(tester, 'lesson_next_btn');
+      expect(find.text('Đổi thành câu phủ định'), findsOneWidget); // quay lại
+      await tapKey(tester, 'lesson_opt_c'); // lần 2 vẫn sai -> không hứa quay lại nữa
+      expect(find.text('Câu này sẽ quay lại sau ít câu nữa.'), findsNothing);
       await tapKey(tester, 'lesson_next_btn');
       // 7. nói theo: riêng tư, ghi âm, nghe lại, bỏ qua
       expect(find.byKey(const Key('speaking_privacy')), findsOneWidget);

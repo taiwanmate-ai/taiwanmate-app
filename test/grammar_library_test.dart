@@ -109,15 +109,20 @@ void main() {
     expect(find.text('1/2'), findsOneWidget);
     await t.tap(find.byKey(const Key('lesson_opt_b'))); // sai
     await t.pumpAndSettle();
+    expect(find.text('Câu này sẽ quay lại sau ít câu nữa.'), findsOneWidget);
     await t.tap(find.byKey(const Key('lesson_next_btn')));
     await t.pumpAndSettle();
     expect(find.text('2/3'), findsOneWidget); // cau sai quay lai cuoi hang
-    for (var k = 0; k < 2; k++) {
-      await t.tap(find.byKey(const Key('lesson_opt_a')));
-      await t.pumpAndSettle();
-      await t.tap(find.byKey(const Key('lesson_next_btn')));
-      await t.pumpAndSettle();
-    }
+    await t.tap(find.byKey(const Key('lesson_opt_a')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('lesson_next_btn')));
+    await t.pumpAndSettle();
+    expect(find.text('3/3'), findsOneWidget);
+    await t.tap(find.byKey(const Key('lesson_opt_b'))); // lan hoi lai van sai -> khong quay lai nua, khong hua
+    await t.pumpAndSettle();
+    expect(find.text('Câu này sẽ quay lại sau ít câu nữa.'), findsNothing);
+    await t.tap(find.byKey(const Key('lesson_next_btn')));
+    await t.pumpAndSettle();
     expect(find.text('Đúng 1/2'), findsOneWidget);
   });
 

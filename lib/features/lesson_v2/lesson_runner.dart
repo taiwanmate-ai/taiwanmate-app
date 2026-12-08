@@ -44,12 +44,23 @@ class PracticeQueue {
   int get position => _index.clamp(0, _items.length);
   int get total => _items.length;
 
+  /// Neu tra loi SAI cau hien tai thi no co quay lai khong -> the moi duoc noi "se quay lai".
+  bool get currentReturnsIfWrong {
+    if (isDone) return false;
+    final item = _items[_index];
+    if (item.q['word_id'] == null) return item.attempt == 1 && item.q['kind'] != 'match_pairs';
+    return item.attempt < 3;
+  }
+
   void answer(bool correct, {int ms = 0}) {
     if (isDone) return;
     final item = _items[_index];
     final id = item.q['id'] as String;
     records.add(AnswerRecord(id, correct, item.attempt, ms));
-    if (!correct && item.q['word_id'] != null) {
+    if (!correct && item.q['word_id'] == null) {
+      // Cau khong gan tu (ngu phap, sap xep cau...): hoi lai CHINH cau do 1 lan o CUOI luot.
+      if (item.attempt == 1 && item.q['kind'] != 'match_pairs') _items.add(_Item(item.q, 2));
+    } else if (!correct) {
       if (item.attempt == 1) {
         final retry = _pickAlt(item.q);
         final at = (_index + 1 + retryGap).clamp(0, _items.length);

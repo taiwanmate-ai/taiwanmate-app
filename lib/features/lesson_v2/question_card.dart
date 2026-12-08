@@ -18,8 +18,10 @@ class QuestionCard extends StatefulWidget {
   final VoidCallback? onReport;
   final String? reasonLabel; // vd "Bạn hay nhầm từ này"
   final bool isRetry;
+  /// Chi hien "Cau nay se quay lai" khi hang doi THAT SU hoi lai cau nay.
+  final bool willReturn;
 
-  const QuestionCard({super.key, required this.question, required this.api, required this.onDone, this.onReport, this.reasonLabel, this.isRetry = false});
+  const QuestionCard({super.key, required this.question, required this.api, required this.onDone, this.onReport, this.reasonLabel, this.isRetry = false, this.willReturn = false});
 
   @override
   State<QuestionCard> createState() => _QuestionCardState();
@@ -136,7 +138,7 @@ class _QuestionCardState extends State<QuestionCard> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(ok ? '✔ Chính xác!' : '✗ Chưa đúng', style: TextStyle(fontWeight: FontWeight.w800, color: ok ? kLessonGreen : kLessonRed, fontSize: 16)),
         if (_explainText.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(_explainText, key: const Key('lesson_explain'), style: const TextStyle(color: kLessonDark))),
-        if (!ok) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Câu này sẽ quay lại sau ít câu nữa.', style: TextStyle(color: kLessonGrey, fontSize: 12))),
+        if (!ok && widget.willReturn) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Câu này sẽ quay lại sau ít câu nữa.', style: TextStyle(color: kLessonGrey, fontSize: 12))),
         const SizedBox(height: 10),
         Row(children: [
           if (widget.onReport != null)

@@ -417,10 +417,10 @@ class _QuestionFlowState extends State<_QuestionFlow> {
         else if (q['kind'] == 'dictation')
           DictationCard(key: key, question: q, api: widget.api, onDone: _done, level: widget.level, isRetry: _queue.attemptOfCurrent > 1, onReport: q['reportable'] == false ? null : () => widget.onReport(q))
         else if (isArrange)
-          ArrangeCard(key: key, question: q, onDone: _done, isRetry: _queue.attemptOfCurrent > 1, onReport: q['reportable'] == false ? null : () => widget.onReport(q))
+          ArrangeCard(key: key, question: q, onDone: _done, isRetry: _queue.attemptOfCurrent > 1, willReturn: _queue.currentReturnsIfWrong, onReport: q['reportable'] == false ? null : () => widget.onReport(q))
         else
           QuestionCard(
-            key: key, question: q, api: widget.api, onDone: _done, isRetry: _queue.attemptOfCurrent > 1,
+            key: key, question: q, api: widget.api, onDone: _done, isRetry: _queue.attemptOfCurrent > 1, willReturn: _queue.currentReturnsIfWrong,
             reasonLabel: q['reason'] == 'wrong' ? 'Từ này bạn hay nhầm' : (q['reason'] == 'due' ? 'Đến lúc ôn lại từ này' : null),
             onReport: q['reportable'] == false ? null : () => widget.onReport(q)),
       ]),
