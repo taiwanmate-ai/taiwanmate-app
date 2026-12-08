@@ -19,6 +19,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:dio/dio.dart';
 import '../../features/community/presentation/screens/community_screen.dart';
 import '../../core/constants/feature_flags.dart';
+import '../../core/launch/account_profile.dart';
+import '../../features/auth/presentation/screens/profile_setup_screen.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/splash',
@@ -31,6 +33,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
     GoRoute(path: '/register', builder: (context, state) => const RegisterScreen()),
     GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
+    GoRoute(path: '/profile-setup', builder: (context, state) => const ProfileSetupScreen()),
     GoRoute(path: '/forgot-password', builder: (context, state) => const ForgotPasswordScreen()),
     GoRoute(path: '/emergency', builder: (context, state) => const EmergencyPage()),
     // Tab dang an (feature_flags.dart): duong dan cu chi con chuyen huong sang tab mo dau (khong loi khong tim thay trang).
@@ -206,13 +209,15 @@ class _SplashScreenState extends State<SplashScreen>
         connectTimeout: const Duration(seconds: 8),
         receiveTimeout: const Duration(seconds: 8),
       ));
-      await dio.get(
+      final meRes = await dio.get(
         'https://taiwanmate-backend-production.up.railway.app/api/v1/auth/me',
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
+      AccountProfile.setMe(meRes.data);   // co ra mat + user_type tren tai khoan (CTO 08/12)
       final onboardingDone = await storage.read(key: 'onboarding_done');
-      _authRoute =
-          onboardingDone == 'true' ? kStartTabPath : '/onboarding';
+      _authRoute = onboardingDone != 'true'
+          ? '/onboarding'
+          : (AccountProfile.needsProfileSetup ? '/profile-setup' : kStartTabPath);
     } catch (e) {
       await SecureStorage.deleteToken();
       _authRoute = '/login';

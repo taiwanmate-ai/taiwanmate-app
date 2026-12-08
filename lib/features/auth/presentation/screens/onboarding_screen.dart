@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../../core/launch/account_profile.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -21,6 +22,9 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   String? _purpose;
   // Step 3: User type
   String? _userType;
+  // CTO 08/12 (co kid_profile): bo trang 3 cu (luu tren may); loai nguoi dung hoi o /profile-setup va ghi len TAI KHOAN.
+  final bool _accountProfile = AccountProfile.feature('kid_profile');
+  int get _pageCount => _accountProfile ? 2 : 3;
 
   late AnimationController _fadeController;
   late Animation<double> _fadeAnim;
@@ -47,7 +51,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   void _nextPage() {
     _fadeController.reset();
     _fadeController.forward();
-    if (_currentPage < 2) {
+    if (_currentPage < _pageCount - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeInOut,
@@ -62,6 +66,10 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     await _storage.write(key: 'onboarding_done', value: 'true');
     await _storage.write(key: 'user_level', value: _level ?? 'beginner');
     await _storage.write(key: 'user_purpose', value: _purpose ?? 'general');
+    if (_accountProfile) {
+      if (mounted) context.go(AccountProfile.needsProfileSetup ? '/profile-setup' : '/home');
+      return;
+    }
     await _storage.write(key: 'user_type', value: _userType ?? 'student');
     if (mounted) context.go('/home');
   }
@@ -107,7 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   const SizedBox(width: 16),
                   Expanded(
                     child: Row(
-                      children: List.generate(3, (i) => Expanded(
+                      children: List.generate(_pageCount, (i) => Expanded(
                         child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 3),
                           height: 4,
@@ -144,7 +152,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   children: [
                     _buildLevelPage(),
                     _buildPurposePage(),
-                    _buildUserTypePage(),
+                    if (!_accountProfile) _buildUserTypePage(),
                   ],
                 ),
               ),

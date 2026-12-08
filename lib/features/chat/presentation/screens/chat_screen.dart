@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+﻿import 'package:chinesemate/core/launch/account_profile.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -71,6 +72,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with TickerProviderStat
   String _liveTranscript = '';
   late final CompanionVoiceController _voiceController;
   String _userType = 'student';
+  bool _userTypeFromAccount = false;   // co kid_profile: an o 'Toi la', dung user_type tai khoan
   // Audit AI Companion (2026-08-12), Buoc 4 muc A — TRUOC DAY khong ton
   // tai bien nao luu trinh do tieng Trung cua user trong man hinh Chat
   // (chi co _userType la loai nguoi dung kid/student/adult/elder, KHONG
@@ -400,6 +402,11 @@ String _relationshipLabel(Map<String, dynamic>? memory) {
       final chineseLevel = response.data['chinese_level'] as String?;
       if (chineseLevel != null) {
         setState(() => _chineseLevel = chineseLevel);
+      }
+      // CTO 08/12 (co kid_profile): loai nguoi dung lay tu TAI KHOAN, bo o "Toi la" rieng cua Chat.
+      AccountProfile.setMe(response.data);
+      if (AccountProfile.feature('kid_profile')) {
+        setState(() { _userTypeFromAccount = true; _userType = AccountProfile.chatUserType(); });
       }
     } catch (e) {}
   }
@@ -931,6 +938,7 @@ String _relationshipLabel(Map<String, dynamic>? memory) {
                   },
                 )).toList(),
               ),
+              if (!_userTypeFromAccount) ...[
               const SizedBox(height: 24),
               _settingLabel('Tôi là'),
               const SizedBox(height: 12),
@@ -949,6 +957,7 @@ String _relationshipLabel(Map<String, dynamic>? memory) {
                   onTap: () { setModal(() {}); setState(() => _userType = item['key']!); },
                 )).toList(),
               ),
+              ],
               const SizedBox(height: 20),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

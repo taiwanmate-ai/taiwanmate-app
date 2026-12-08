@@ -11,6 +11,7 @@ import '../../../../core/services/google_auth_service.dart';
 import '../../../../core/services/google_web_button.dart';
 import '../../../../shared/theme/app_colors.dart';
 import 'package:chinesemate/core/cache/app_cache.dart';
+import '../../../../core/launch/account_profile.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -126,7 +127,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     try {
       await GoogleAuthService.completeSignIn(event.user);
       AppCache.instance.preloadAll();
-      if (mounted) context.go('/home');
+      final next = await AccountProfile.routeAfterAuth('/home');   // CTO 08/12: co kid_profile -> hoi 'Ban duoi 18 tuoi?'
+      if (mounted) context.go(next);
     } on DioException catch (e) {
       debugPrint('Google web sign-in DioException: $e');
       if (mounted) setState(() => _error = e.response?.data['detail'] ?? 'Đăng nhập Google thất bại');
@@ -163,7 +165,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
 
        AppCache.instance.preloadAll();
 
-      if (mounted) context.go('/home');
+      final next = await AccountProfile.routeAfterAuth('/home');   // CTO 08/12: co kid_profile -> hoi 'Ban duoi 18 tuoi?'
+      if (mounted) context.go(next);
     } on DioException catch (e) {
       setState(() => _error = e.response?.data['detail'] ?? 'Email hoặc mật khẩu không đúng');
     } finally {
@@ -180,7 +183,8 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
         return;
       }
       AppCache.instance.preloadAll();
-      if (mounted) context.go('/home');
+      final next = await AccountProfile.routeAfterAuth('/home');   // CTO 08/12: co kid_profile -> hoi 'Ban duoi 18 tuoi?'
+      if (mounted) context.go(next);
     } on DioException catch (e) {
       debugPrint('Google sign-in DioException: $e');
       setState(() => _error = e.response?.data['detail'] ?? 'Đăng nhập Google thất bại');

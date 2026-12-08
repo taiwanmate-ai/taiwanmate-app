@@ -5,6 +5,7 @@ import '../../../../core/constants/api_constants.dart';
 import '../../../../core/network/dio_client.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../../../shared/theme/app_colors.dart';
+import '../../../../core/launch/account_profile.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -39,7 +40,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
         },
       );
       await SecureStorage.saveToken(response.data['access_token']);
-      if (mounted) context.go('/home');
+      final next = await AccountProfile.routeAfterAuth('/home');   // CTO 08/12: co kid_profile -> hoi 'Ban duoi 18 tuoi?'
+      if (mounted) context.go(next);
     } on DioException catch (e) {
       setState(() {
         _error = e.response?.data['detail']?.toString()
