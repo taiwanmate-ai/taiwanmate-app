@@ -10,6 +10,7 @@ import 'dart:convert';
 import 'package:chinesemate/features/learn/presentation/widgets/journey.dart';
 import 'package:chinesemate/core/cache/app_cache.dart';
 import 'package:chinesemate/core/launch/account_profile.dart';
+import 'package:chinesemate/features/grammar_library/grammar_library_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:chinesemate/core/providers/hanzi_mode_provider.dart';
 import 'package:chinesemate/features/learn/presentation/widgets/vocab_detail_screen.dart';
@@ -335,6 +336,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> with TickerProviderSt
           if (_streakAtRisk) _buildStreakFreezeBanner(),
           if (showDashboard) _buildDailyRing(),
           if (showDashboard) _buildTodayButton(),
+          if (showDashboard && AccountProfile.feature('grammar_library')) _buildGrammarEntry(),
           _buildTabBar(),
           Expanded(
             child: _isLoading
@@ -627,6 +629,29 @@ class _LearnScreenState extends ConsumerState<LearnScreen> with TickerProviderSt
           SizedBox(width: 8),
           Text('Học hôm nay', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14)),
         ]),
+      ),
+    ),
+  );
+
+  // Thu vien ngu phap (CTO 08/12) — sau co `grammar_library` tu /auth/me; nguoi ngoai co khong thay.
+  Widget _buildGrammarEntry() => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+    child: Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        key: const Key('learn_grammar_library'),
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => GrammarLibraryScreen(language: _lang))),
+        child: const Padding(
+          padding: EdgeInsets.symmetric(vertical: 11, horizontal: 14),
+          child: Row(children: [
+            Text('📘', style: TextStyle(fontSize: 16)),
+            SizedBox(width: 8),
+            Expanded(child: Text('Thư viện ngữ pháp', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF1A1D2E)))),
+            Icon(Icons.chevron_right_rounded, color: Color(0xFF8A8FA3)),
+          ]),
+        ),
       ),
     ),
   );
