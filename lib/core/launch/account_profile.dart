@@ -28,6 +28,9 @@ class AccountProfile {
     return t is String && t.trim().isNotEmpty ? t.trim().toLowerCase() : null;
   }
 
+  /// Tai khoan tre em (do server ghi). Dung de doi giong noi nhe nhang o moi man hinh.
+  static bool get isKid => userType == 'kid';
+
   /// Co `kid_profile` bat ma tai khoan chua co user_type -> phai tra loi "Ban duoi 18 tuoi?" truoc.
   static bool get needsProfileSetup => feature('kid_profile') && userType == null;
 
@@ -83,4 +86,13 @@ class AccountProfile {
       return 'Chưa lưu được, kiểm tra mạng rồi thử lại nhé.';
     }
   }
+}
+
+/// Loi nhac cua Yuki o tab Hoc cho tai khoan tre em: khong "tao/may", khong trach moc.
+String kidNudge(int hour, {required bool done, int reviewDue = 0}) {
+  if (done) return 'Giỏi quá! Hôm nay bạn hoàn thành rồi 🎉';
+  if (hour < 10) return 'Chào buổi sáng! Mình học vài từ nhé 🌞';
+  if (hour < 14) return 'Bạn ơi, mình cùng học một chút nha 😊';
+  if (hour < 20) return reviewDue > 0 ? 'Còn $reviewDue từ để ôn, mình ôn cùng nhau nha!' : 'Mình học thêm một chút nhé! 🌟';
+  return 'Tối rồi, học ít thôi rồi đi ngủ sớm nha 😴';
 }

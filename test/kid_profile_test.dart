@@ -117,4 +117,20 @@ void main() {
       expect(find.text('HOC'), findsOneWidget);
     });
   });
+
+  test('kidNudge: khong "tao/may" o moi gio, isKid doc tu tai khoan', () {
+    final bad = RegExp(r'(^|[^\p{L}])(tao|mày)([^\p{L}]|$)', caseSensitive: false, unicode: true);
+    for (var h = 0; h < 24; h++) {
+      for (final done in [true, false]) {
+        final m = kidNudge(h, done: done, reviewDue: 3);
+        expect(bad.hasMatch(m), isFalse, reason: m);
+      }
+    }
+    AccountProfile.setMe(me(type: 'kid'));
+    expect(AccountProfile.isKid, isTrue);
+    AccountProfile.setMe(me(type: 'student'));
+    expect(AccountProfile.isKid, isFalse);
+    AccountProfile.clear();
+    expect(AccountProfile.isKid, isFalse);
+  });
 }

@@ -9,6 +9,7 @@ import 'package:chinesemate/core/utils/web_utils.dart';
 import 'dart:convert';
 import 'package:chinesemate/features/learn/presentation/widgets/journey.dart';
 import 'package:chinesemate/core/cache/app_cache.dart';
+import 'package:chinesemate/core/launch/account_profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:chinesemate/core/providers/hanzi_mode_provider.dart';
 import 'package:chinesemate/features/learn/presentation/widgets/vocab_detail_screen.dart';
@@ -100,6 +101,7 @@ class _LearnScreenState extends ConsumerState<LearnScreen> with TickerProviderSt
   // Yuki message
   String get _meiMessage {
     final h = DateTime.now().hour;
+    if (AccountProfile.isKid) return kidNudge(h, done: _dailyDone >= _dailyGoal, reviewDue: _reviewDue);
     if (_dailyDone >= _dailyGoal) return 'Tao tự hào mày lắm! Hoàn thành rồi đó 🎉';
     if (h < 10) return 'Dậy rồi à? Học sớm não nhớ lâu hơn đó mày 🧠';
     if (h < 14) return 'Giờ này chưa học à? Tao hỏi thật đó 😤';
