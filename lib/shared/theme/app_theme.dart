@@ -28,6 +28,7 @@ class AppTheme {
         centerTitle: true,
         titleTextStyle: const TextStyle(
           color: Color(0xFFF1F5F9),
+          fontFamily: 'NotoSansTC', // font dong goi: khong phu thuoc fonts.gstatic
           fontSize: 17,
           fontWeight: FontWeight.w700,
         ),
@@ -93,6 +94,7 @@ class AppTheme {
         centerTitle: true,
         titleTextStyle: TextStyle(
           color: Color(0xFF0D1B35),
+          fontFamily: 'NotoSansTC', // font dong goi: khong phu thuoc fonts.gstatic
           fontSize: 17,
           fontWeight: FontWeight.w700,
         ),

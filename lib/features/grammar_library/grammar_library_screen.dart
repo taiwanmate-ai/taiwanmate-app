@@ -311,7 +311,7 @@ class _GrammarPracticeScreenState extends State<GrammarPracticeScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Text('${_i + 1}/${_queue.length}', key: const Key('gl_practice_progress'), style: const TextStyle(color: kLessonGrey)),
                   const SizedBox(height: 12),
-                  QuestionCard(key: ValueKey('gl_q_${_round}_$_i'), question: _queue[_i], api: widget.api, onDone: _done, isRetry: _i >= n),
+                  QuestionCard(key: ValueKey('gl_q_${_round}_$_i'), question: _queue[_i], api: widget.api, onDone: _done, isRetry: _i >= n, willReturn: _i < n),
                 ]),
               ),
       ),

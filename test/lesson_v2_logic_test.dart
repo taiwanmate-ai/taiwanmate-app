@@ -56,6 +56,38 @@ void main() {
       expect(qu.current!['id'], 'a'); // chinh cau do
     });
 
+    test('A2: cau ngu phap (khong word_id) sai -> hoi lai CHINH cau do 1 lan o CUOI luot', () {
+      final qu = PracticeQueue([q('g', 'grammar_choice', null), q('b', 'listen_meaning', 'w2'), q('c', 'listen_meaning', 'w3')]);
+      expect(qu.currentReturnsIfWrong, true);
+      qu.answer(false); // g sai
+      expect(qu.total, 4);
+      qu.answer(true); // b
+      qu.answer(true); // c
+      expect(qu.current!['id'], 'g'); // cuoi luot
+      expect(qu.attemptOfCurrent, 2);
+      expect(qu.currentReturnsIfWrong, false); // lan 2 sai thi thoi -> the khong duoc hua "se quay lai"
+      qu.answer(false);
+      expect(qu.isDone, true);
+      expect(qu.records.map((r) => r.attempt), [1, 1, 1, 2]);
+      expect(qu.firstAttemptScore, (2, 3));
+    });
+
+    test('currentReturnsIfWrong khop voi hanh vi that cua hang doi', () {
+      final qu = PracticeQueue([q('m', 'match_pairs', null), q('a', 'listen_meaning', 'w1')], alts: {'w1': [q('a2', 'meaning_word', 'w1'), q('a3', 'listen_word', 'w1')]});
+      expect(qu.currentReturnsIfWrong, false); // ghep cap khong lam lai
+      qu.answer(false);
+      expect(qu.currentReturnsIfWrong, true); // tu, lan 1
+      qu.answer(false);
+      expect(qu.attemptOfCurrent, 2);
+      expect(qu.currentReturnsIfWrong, true); // tu, lan 2 -> con lan 3
+      qu.answer(false);
+      expect(qu.attemptOfCurrent, 3);
+      expect(qu.currentReturnsIfWrong, false);
+      qu.answer(false);
+      expect(qu.isDone, true);
+      expect(qu.currentReturnsIfWrong, false);
+    });
+
     test('khong dung lai 1 cau thay the hai lan cho 2 tu khac nhau', () {
       final shared = q('x', 'meaning_word', 'w1');
       final qu = PracticeQueue([q('a', 'listen_meaning', 'w1'), q('b', 'listen_meaning', 'w1')], alts: {'w1': [shared]});

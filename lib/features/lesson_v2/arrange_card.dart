@@ -9,8 +9,10 @@ class ArrangeCard extends StatefulWidget {
   final void Function(bool correct, int ms) onDone;
   final VoidCallback? onReport;
   final bool isRetry;
+  /// Chi hien "Cau nay se quay lai" khi hang doi THAT SU hoi lai cau nay.
+  final bool willReturn;
 
-  const ArrangeCard({super.key, required this.question, required this.onDone, this.onReport, this.isRetry = false});
+  const ArrangeCard({super.key, required this.question, required this.onDone, this.onReport, this.isRetry = false, this.willReturn = false});
 
   @override
   State<ArrangeCard> createState() => _ArrangeCardState();
@@ -112,7 +114,7 @@ class _ArrangeCardState extends State<ArrangeCard> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(_correct ? '✔ Chính xác!' : '✗ Chưa đúng', style: TextStyle(fontWeight: FontWeight.w800, color: _correct ? kLessonGreen : kLessonRed, fontSize: 16)),
             if (explain.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(explain, style: const TextStyle(color: kLessonDark))),
-            if (!_correct) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Câu này sẽ quay lại sau ít câu nữa.', style: TextStyle(color: kLessonGrey, fontSize: 12))),
+            if (!_correct && widget.willReturn) const Padding(padding: EdgeInsets.only(top: 4), child: Text('Câu này sẽ quay lại sau ít câu nữa.', style: TextStyle(color: kLessonGrey, fontSize: 12))),
             const SizedBox(height: 10),
             Row(children: [
               if (widget.onReport != null)
