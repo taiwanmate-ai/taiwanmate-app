@@ -16,6 +16,8 @@ typedef GrammarFetch = Future<Map<String, dynamic>> Function(String path);
 
 class GrammarVipRequired implements Exception {}
 
+const _titleStyle = TextStyle(fontFamily: 'NotoSansTC', color: kLessonDark, fontSize: 18, fontWeight: FontWeight.w800); // font dong goi san: khong phu thuoc Roboto tai tu mang
+
 class GrammarLibraryApi {
   final GrammarFetch? fetchForTest;
   const GrammarLibraryApi({this.fetchForTest});
@@ -174,7 +176,7 @@ class _GrammarLibraryScreenState extends ConsumerState<GrammarLibraryScreen> {
     }
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FB),
-      appBar: AppBar(title: const Text('Thư viện ngữ pháp'), backgroundColor: Colors.white, foregroundColor: kLessonDark, elevation: 0),
+      appBar: AppBar(title: const Text('Thư viện ngữ pháp', style: _titleStyle), backgroundColor: Colors.white, foregroundColor: kLessonDark, elevation: 0),
       body: body,
     );
   }
@@ -226,7 +228,7 @@ class _GrammarPointScreenState extends State<GrammarPointScreen> {
     final d = _d;
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FB),
-      appBar: AppBar(title: Text('${widget.item['title']}', overflow: TextOverflow.ellipsis), backgroundColor: Colors.white, foregroundColor: kLessonDark, elevation: 0),
+      appBar: AppBar(title: Text('${widget.item['title']}', overflow: TextOverflow.ellipsis, style: _titleStyle), backgroundColor: Colors.white, foregroundColor: kLessonDark, elevation: 0),
       body: _failed
           ? Center(child: TextButton(key: const Key('gl_detail_retry'), onPressed: _load, child: const Text('Không tải được. Thử lại')))
           : d == null
@@ -295,7 +297,7 @@ class _GrammarPracticeScreenState extends State<GrammarPracticeScreen> {
     final finished = _i >= _queue.length;
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FB),
-      appBar: AppBar(title: Text('Luyện: ${widget.title}', overflow: TextOverflow.ellipsis), backgroundColor: Colors.white, foregroundColor: kLessonDark, elevation: 0),
+      appBar: AppBar(title: Text('Luyện: ${widget.title}', overflow: TextOverflow.ellipsis, style: _titleStyle), backgroundColor: Colors.white, foregroundColor: kLessonDark, elevation: 0),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: finished
