@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:chinesemate/core/launch/account_profile.dart';
 import 'package:chinesemate/core/utils/web_utils.dart';
 import 'package:chinesemate/features/lesson_v2/lesson_v2_api.dart';
 import 'package:chinesemate/features/lesson_v2/question_card.dart';
 import 'package:chinesemate/features/lesson_v2/situation/grammar_point_card.dart';
+import 'package:chinesemate/features/lesson_v2/situation/speaking_listen.dart';
 import 'package:chinesemate/features/lesson_v2/situation/tone_text.dart';
 
 /// Các bước của bài học THEO TÌNH HUỐNG (Q3 R3, sau cờ SITUATION_V1): nghe trước, hội thoại bấm-từ-xem-nghĩa, ngữ pháp 6 phần, nói theo, tổng kết,
@@ -353,7 +355,16 @@ class SpeakingStep extends StatefulWidget {
   final Map<String, dynamic> step;
   final LessonV2Api api;
   final VoidCallback onFinished;
-  const SpeakingStep({super.key, required this.step, required this.api, required this.onFinished});
+  /// Bài đang học — cần cho "Máy nghe được" (server chọn câu mẫu theo bài + số thứ tự câu). null -> không có nút.
+  final String? unitId;
+  final SpeakingListenApi listen;
+  final VoiceConsentStore consent;
+  /// Test hook: bản ghi có sẵn (base64) cho câu đầu.
+  final String? debugTake;
+  /// Test hook: hỏi server dù /auth/me chưa báo cờ `shadowing`.
+  final bool forceListenCheck;
+  const SpeakingStep({super.key, required this.step, required this.api, required this.onFinished, this.unitId,
+      this.listen = const HttpSpeakingListenApi(), this.consent = const SecureVoiceConsentStore(), this.debugTake, this.forceListenCheck = false});
 
   @override
   State<SpeakingStep> createState() => _SpeakingStepState();
@@ -363,9 +374,59 @@ class _SpeakingStepState extends State<SpeakingStep> {
   int _i = 0;
   bool _recording = false;
   String? _error;
-  final Map<int, String> _takes = {}; // base64 bản ghi — CHỈ trong bộ nhớ, không rời thiết bị
+  final Map<int, String> _takes = {}; // base64 bản ghi — trong bộ nhớ; chỉ rời thiết bị khi bấm "Máy nghe được" (đã đồng ý)
+  double _rate = 1.0;
+  bool _busy = false; // đang phát xen kẽ / đang gửi
+  bool _listenOn = false;
+  final Map<int, Map<String, dynamic>> _heard = {};
 
   List<Map<String, dynamic>> get _lines => (widget.step['lines'] as List).cast<Map<String, dynamic>>();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.debugTake != null) _takes[0] = widget.debugTake!;
+    if (widget.unitId != null && (widget.forceListenCheck || AccountProfile.feature('shadowing'))) {
+      widget.listen.status().then((s) {
+        if (mounted && s['enabled'] == true) setState(() => _listenOn = true);
+      });
+    }
+  }
+
+  Map<String, dynamic>? _model(Map<String, dynamic> l) {
+    final a = audioOf(l['audio']);
+    return a == null ? null : {...a, 'rate': _rate};
+  }
+
+  Future<void> _playMine(String take) => webPlayAudio(take, mime: 'audio/${getRecordingMimeType()}');
+
+  /// Nghe xen kẽ: mẫu -> mình -> mẫu (cùng tốc độ đã chọn cho mẫu).
+  Future<void> _alternate(Map<String, dynamic> l, String take) async {
+    setState(() => _busy = true);
+    try {
+      await widget.api.playAudio(_model(l));
+      await _playMine(take);
+      await widget.api.playAudio(_model(l));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _machineListen(String take) async {
+    if (!await widget.consent.get()) {
+      if (!mounted || !await askVoiceConsent(context)) return;
+      await widget.consent.set();
+    }
+    setState(() { _busy = true; _error = null; });
+    try {
+      final r = await widget.listen.transcribe(unitId: widget.unitId!, line: _i, base64Audio: take, mime: 'audio/${getRecordingMimeType()}');
+      if (mounted) setState(() => _heard[_i] = r);
+    } catch (e) {
+      if (mounted) setState(() => _error = e is SpeakingListenError ? e.message : 'Máy chưa nghe được lúc này. Bạn vẫn ghi âm và nghe lại được.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _toggle() async {
     if (_recording) {
@@ -376,7 +437,7 @@ class _SpeakingStepState extends State<SpeakingStep> {
     try {
       await webStartRecording((b64) {
         if (!mounted) return;
-        setState(() { _recording = false; _takes[_i] = b64; });
+        setState(() { _recording = false; _takes[_i] = b64; _heard.remove(_i); });
       }, (err) {
         if (!mounted) return;
         setState(() { _recording = false; _error = '$err Bạn có thể bỏ qua bước này.'; });
@@ -405,38 +466,70 @@ class _SpeakingStepState extends State<SpeakingStep> {
   Widget build(BuildContext context) {
     final l = _lines[_i];
     final take = _takes[_i];
+    final privacy = _listenOn
+        ? 'Không chấm điểm. Bản ghi ở trên thiết bị; chỉ gửi đi khi bạn bấm "Máy nghe được" và máy chủ không lưu.'
+        : (widget.step['privacy'] as String? ?? 'Không chấm điểm; bản ghi chỉ ở trên thiết bị của bạn.');
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Row(children: [
         const Text('Nói theo', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
         const Spacer(),
+        for (final r in const [1.0, 0.75])
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: ChoiceChip(
+              key: Key('speaking_rate_${r == 1.0 ? '1' : '075'}'),
+              label: Text(r == 1.0 ? '1×' : '0,75×'),
+              selected: _rate == r,
+              visualDensity: VisualDensity.compact,
+              onSelected: (_) => setState(() => _rate = r),
+            ),
+          ),
+        const SizedBox(width: 8),
         Text('${_i + 1}/${_lines.length}', style: const TextStyle(color: kLessonGrey)),
       ]),
-      Text(widget.step['privacy'] as String? ?? 'Không chấm điểm; bản ghi chỉ ở trên thiết bị của bạn.', key: const Key('speaking_privacy'), style: const TextStyle(color: kLessonGrey, fontSize: 12)),
-      const Spacer(),
-      Center(child: Text(l['zh'] as String, textAlign: TextAlign.center, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900))),
-      if ((l['pinyin'] as String?)?.isNotEmpty == true) Center(child: PinyinText(l['pinyin'] as String, fontSize: 18, align: TextAlign.center)),
-      if ((l['vi'] as String?)?.isNotEmpty == true) Center(child: Text(l['vi'] as String, style: const TextStyle(color: kLessonPurple, fontSize: 16))),
-      const SizedBox(height: 14),
-      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-        OutlinedButton.icon(key: const Key('speaking_listen'), onPressed: () => widget.api.playAudio(audioOf(l['audio'])), icon: const Icon(Icons.volume_up_rounded), label: const Text('Nghe mẫu')),
-        const SizedBox(width: 10),
-        ElevatedButton.icon(
-          key: const Key('speaking_record'),
-          onPressed: _toggle,
-          icon: Icon(_recording ? Icons.stop_rounded : Icons.mic_rounded),
-          label: Text(_recording ? 'Dừng' : 'Ghi âm'),
-          style: ElevatedButton.styleFrom(backgroundColor: _recording ? kLessonRed : kLessonPurple, foregroundColor: Colors.white),
+      Text(privacy, key: const Key('speaking_privacy'), style: const TextStyle(color: kLessonGrey, fontSize: 12)),
+      Expanded(
+        child: SingleChildScrollView(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const SizedBox(height: 24),
+            Center(child: Text(l['zh'] as String, textAlign: TextAlign.center, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900))),
+            if ((l['pinyin'] as String?)?.isNotEmpty == true) Center(child: PinyinText(l['pinyin'] as String, fontSize: 18, align: TextAlign.center)),
+            if ((l['vi'] as String?)?.isNotEmpty == true) Center(child: Text(l['vi'] as String, style: const TextStyle(color: kLessonPurple, fontSize: 16))),
+            const SizedBox(height: 14),
+            Wrap(alignment: WrapAlignment.center, spacing: 10, runSpacing: 8, children: [
+              OutlinedButton.icon(key: const Key('speaking_listen'), onPressed: _busy ? null : () => widget.api.playAudio(_model(l)), icon: const Icon(Icons.volume_up_rounded), label: const Text('Nghe mẫu')),
+              ElevatedButton.icon(
+                key: const Key('speaking_record'),
+                onPressed: _busy ? null : _toggle,
+                icon: Icon(_recording ? Icons.stop_rounded : Icons.mic_rounded),
+                label: Text(_recording ? 'Dừng' : 'Ghi âm'),
+                style: ElevatedButton.styleFrom(backgroundColor: _recording ? kLessonRed : kLessonPurple, foregroundColor: Colors.white),
+              ),
+              OutlinedButton.icon(
+                key: const Key('speaking_replay'),
+                onPressed: take == null || _busy ? null : () => _playMine(take),
+                icon: const Icon(Icons.replay_rounded),
+                label: const Text('Nghe lại'),
+              ),
+              OutlinedButton.icon(
+                key: const Key('speaking_alternate'),
+                onPressed: take == null || _busy || _recording ? null : () => _alternate(l, take),
+                icon: const Icon(Icons.compare_arrows_rounded),
+                label: const Text('Mẫu ↔ mình'),
+              ),
+              if (_listenOn && widget.unitId != null)
+                OutlinedButton.icon(
+                  key: const Key('speaking_machine'),
+                  onPressed: take == null || _busy || _recording ? null : () => _machineListen(take),
+                  icon: const Icon(Icons.hearing_rounded),
+                  label: const Text('Máy nghe được'),
+                ),
+            ]),
+            if (_heard[_i] != null) HeardResultView(result: _heard[_i]!),
+            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, key: const Key('speaking_error'), textAlign: TextAlign.center, style: const TextStyle(color: kLessonRed, fontSize: 13))),
+          ]),
         ),
-        const SizedBox(width: 10),
-        OutlinedButton.icon(
-          key: const Key('speaking_replay'),
-          onPressed: take == null ? null : () => webPlayAudio(take, mime: 'audio/${getRecordingMimeType()}'),
-          icon: const Icon(Icons.replay_rounded),
-          label: const Text('Nghe lại'),
-        ),
-      ]),
-      if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, key: const Key('speaking_error'), textAlign: TextAlign.center, style: const TextStyle(color: kLessonRed, fontSize: 13))),
-      const Spacer(),
+      ),
       Row(children: [
         TextButton(key: const Key('speaking_skip'), onPressed: widget.onFinished, child: const Text('Bỏ qua bước này')),
         const Spacer(),

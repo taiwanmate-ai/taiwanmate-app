@@ -208,7 +208,7 @@ class _LessonV2ScreenState extends ConsumerState<LessonV2Screen> {
         }
         return _GrammarStep(step: step, api: _api, onRecord: _records.add, onReport: _report, onFinished: _next);
       case 'speaking':
-        return SpeakingStep(step: step, api: _api, onFinished: _next);
+        return SpeakingStep(step: step, api: _api, onFinished: _next, unitId: widget.unitId);
       case 'summary':
         return SituationSummaryStep(step: step, api: _api, onFinished: _next);
       case 'pron_explain':
